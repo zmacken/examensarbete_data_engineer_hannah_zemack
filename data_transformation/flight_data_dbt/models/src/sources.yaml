@@ -1,3 +1,10 @@
+# ============================================================
+# sources.yaml
+# Talar om för dbt var rådatat finns (schemat "raw" som dlt laddar in).
+# I modellerna hämtar man en källa med: {{ source('swedavia_raw', 'flights') }}
+# Testerna under data_tests kontrollerar rådatat när man kör: dbt test
+# ============================================================
+
 version: 2
 
 sources:

@@ -1,0 +1,13 @@
+# Beskrivning och tester för modellerna i staging-mappen.
+# Testerna körs med kommandot: dbt test
+# not_null = kolumnen får inte ha tomma värden.
+version: 2
+
+models:
+  - name: stg_flights
+    description: Rådatat från raw.flights med kortare kolumnnamn.
+    columns:
+      - name: flight_id
+        data_tests: [not_null]
+      - name: departure_date
+        data_tests: [not_null]

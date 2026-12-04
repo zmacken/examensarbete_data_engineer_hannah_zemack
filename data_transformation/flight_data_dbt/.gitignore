@@ -1,3 +1,4 @@
+# Filer och mappar som git ska ignorera (skapas automatiskt av dbt)
 
 target/
 dbt_packages/

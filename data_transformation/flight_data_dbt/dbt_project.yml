@@ -1,7 +1,15 @@
+# ============================================================
+# dbt_project.yml
+# Huvudinställningarna för dbt-projektet.
+# ============================================================
+
+# Projektets namn och vilken profil (databasanslutning) som används.
+# Profilen finns i filen profiles.yml (oftast i ~/.dbt/).
 name: 'flight_data_dbt'
 version: '1.0.0'
 profile: 'flight_data_dbt'
 
+# Var dbt ska leta efter de olika typerna av filer
 model-paths: ["models"]
 analysis-paths: ["analyses"]
 test-paths: ["tests"]
@@ -9,16 +17,18 @@ seed-paths: ["seeds"]
 macro-paths: ["macros"]
 snapshot-paths: ["snapshots"]
 
+# Mappar som tas bort när man kör: dbt clean
 clean-targets:
   - "target"
   - "dbt_packages"
 
 
+# Inställningar för seeds (CSV-filer i seeds-mappen som laddas in med: dbt seed)
 seeds:
   flight_data_dbt:
     iata_airlines:
-      +schema: seeds
-      +column_types:
+      +schema: seeds          # hamnar i schemat "seeds" i databasen
+      +column_types:          # läs in alla kolumner som text
         IATA: varchar
         ICAO: varchar
         Airline: varchar
@@ -26,14 +36,15 @@ seeds:
         "Country/Region": varchar
         Comments: varchar
 
+# Inställningar för modellerna, en per mapp i models/
 models:
   flight_data_dbt:
     staging:
-      +materialized: view       
+      +materialized: view     # view = sparas som en vy (en sparad fråga)
       +schema: staging
-    intermediate:               
+    intermediate:
       +materialized: view
       +schema: intermediate
     marts:
-      +materialized: table      
+      +materialized: table    # table = sparas som en riktig tabell
       +schema: marts

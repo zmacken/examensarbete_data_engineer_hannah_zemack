@@ -1,0 +1,11 @@
+# Beskrivning och tester för modellerna i marts-mappen.
+version: 2
+
+models:
+  - name: fct_flights
+    description: Färdig tabell för analys. En rad per flight och hämtning, med försening i minuter.
+    columns:
+      - name: flight_id
+        data_tests: [not_null]
+      - name: delay_minutes
+        description: Faktisk tid minus planerad tid. Tom om flighten inte har gått än.
