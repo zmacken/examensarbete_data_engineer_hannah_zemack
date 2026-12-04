@@ -1,16 +1,15 @@
+# ============================================================
+# dbt_project.yml
+# Huvudinställningarna för dbt-projektet.
+# ============================================================
 
-# Name your project! Project names should contain only lowercase characters
-# and underscores. A good package name should reflect your organization's
-# name or the intended use of these models
+# Projektets namn och vilken profil (databasanslutning) som används.
+# Profilen finns i filen profiles.yml (oftast i ~/.dbt/).
 name: 'flight_data_dbt'
 version: '1.0.0'
-
-# This setting configures which "profile" dbt uses for this project.
 profile: 'flight_data_dbt'
 
-# These configurations specify where dbt should look for different types of files.
-# The `model-paths` config, for example, states that models in this project can be
-# found in the "models/" directory. You probably won't need to change these!
+# Var dbt ska leta efter de olika typerna av filer
 model-paths: ["models"]
 analysis-paths: ["analyses"]
 test-paths: ["tests"]
@@ -18,20 +17,34 @@ seed-paths: ["seeds"]
 macro-paths: ["macros"]
 snapshot-paths: ["snapshots"]
 
-clean-targets:         # directories to be removed by `dbt clean`
+# Mappar som tas bort när man kör: dbt clean
+clean-targets:
   - "target"
   - "dbt_packages"
 
 
-# Configuring models
-# Full documentation: https://docs.getdbt.com/docs/configuring-models
+# Inställningar för seeds (CSV-filer i seeds-mappen som laddas in med: dbt seed)
+seeds:
+  flight_data_dbt:
+    iata_airlines:
+      +schema: seeds          # hamnar i schemat "seeds" i databasen
+      +column_types:          # läs in alla kolumner som text
+        IATA: varchar
+        ICAO: varchar
+        Airline: varchar
+        "Telephony Designator": varchar
+        "Country/Region": varchar
+        Comments: varchar
 
-# In this example config, we tell dbt to build all models in the example/
-# directory as views. These settings can be overridden in the individual model
-# files using the `{{ config(...) }}` macro.
+# Inställningar för modellerna, en per mapp i models/
 models:
   flight_data_dbt:
     staging:
+      +materialized: view     # view = sparas som en vy (en sparad fråga)
       +schema: staging
+    intermediate:
+      +materialized: view
+      +schema: intermediate
     marts:
+      +materialized: table    # table = sparas som en riktig tabell
       +schema: marts

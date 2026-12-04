@@ -1,0 +1,13 @@
+# Beskrivning och tester för modellerna i intermediate-mappen.
+version: 2
+
+models:
+  - name: int_flights_snapshots
+    description: Alla hämtningar av varje flight, så att man kan jämföra över tid.
+    columns:
+      - name: flight_id
+        data_tests: [not_null]
+      - name: fetch_number
+        description: Vilken hämtning i ordningen (1 = första gången vi såg flighten).
+      - name: is_latest
+        description: true på den senaste hämtningen av flighten.

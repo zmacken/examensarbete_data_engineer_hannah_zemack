@@ -1,15 +1,34 @@
-Welcome to your new dbt project!
+# flight_data_dbt
 
-### Using the starter project
+dbt-projektet som omvandlar rådatat från Swedavias API till en färdig tabell för analys.
 
-Try running the following commands:
-- dbt run
-- dbt test
+## Flödet
 
+```
+raw.flights  (rådata från dlt)
+   │
+   ▼
+staging/stg_flights              – kortare kolumnnamn
+   │
+   ▼
+intermediate/int_flights_snapshots – behåller alla hämtningar, numrerar dem
+   │
+   ▼
+marts/fct_flights                 – färdig tabell med försening i minuter
+```
 
-### Resources:
-- Learn more about dbt [in the docs](https://docs.getdbt.com/docs/introduction)
-- Check out [Discourse](https://discourse.getdbt.com/) for commonly asked questions and answers
-- Join the [chat](https://community.getdbt.com/) on Slack for live discussions and support
-- Find [dbt events](https://events.getdbt.com) near you
-- Check out [the blog](https://blog.getdbt.com/) for the latest news on dbt's development and best practices
+## Mappar
+
+- `models/src/sources.yaml` – talar om för dbt var rådatat finns
+- `models/staging/` – steg 1
+- `models/intermediate/` – steg 2
+- `models/marts/` – steg 3
+- `seeds/` – CSV-filer som laddas in med `dbt seed`
+- `macros/` – hjälpfunktioner
+
+## Kommandon (kör i den här mappen)
+
+- `dbt seed` – laddar in CSV-filerna
+- `dbt run` – bygger alla modeller
+- `dbt test` – kör testerna
+- `dbt build` – gör allt ovan i rätt ordning
