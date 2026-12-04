@@ -1,0 +1,18 @@
+# ============================================================
+# profiles.yml
+# Talar om för dbt vilken databas den ska ansluta till.
+#
+# dbt letar först efter den här filen i mappen man står i,
+# så den här filen används istället för den i ~/.dbt/
+# när du kör dbt från flight_data_dbt-mappen.
+# ============================================================
+
+flight_data_dbt:            # måste ha samma namn som "profile" i dbt_project.yml
+  target: dev               # vilken av anslutningarna nedan som används
+  outputs:
+    dev:
+      type: duckdb
+      # Databasen som dlt laddar in rådatat i.
+      # Sökvägen räknas från flight_data_dbt-mappen (två mappar upp, sedan data/).
+      path: ../../data/swedavia_pappadator.duckdb
+      threads: 1

@@ -5,8 +5,8 @@
 -- Vad gör den här filen?
 --   Vi hämtar data från API:et flera gånger per dag. Därför finns
 --   samma flight flera gånger, en gång per hämtning (snapshot).
---   ALLA hämtningar behålls, så att man kan jämföra hur status och
---   tider ändras över tid.
+--   ALLA hämtningar och ALLA kolumner behålls, så att man kan jämföra
+--   hur t.ex. status, tider, gate och bagage ändras över tid.
 --
 --   Vi lägger till två hjälpkolumner:
 --     fetch_number = vilken hämtning i ordningen (1 = första gången vi såg flighten)
@@ -32,24 +32,15 @@ no_duplicates as (
         -- Finns flighten två gånger i samma hämtning får den andra nummer 2.
         row_number() over (
             partition by flight_id, departure_date, airport_iata, direction, fetched_at
-            order by fetched_at
+            order by query_date
         ) as duplicate_num
     from flights
 
 )
 
 select
-    flight_id,
-    departure_date,
-    airport_iata,
-    direction,
-    airline_name,
-    status,
-    arrival_scheduled,
-    arrival_actual,
-    departure_scheduled,
-    departure_actual,
-    fetched_at,
+    -- Alla kolumner från steg 1, utom hjälpkolumnen duplicate_num
+    * exclude (duplicate_num),
 
     -- Vilken hämtning i ordningen det här är för flighten (1, 2, 3 ...)
     row_number() over (

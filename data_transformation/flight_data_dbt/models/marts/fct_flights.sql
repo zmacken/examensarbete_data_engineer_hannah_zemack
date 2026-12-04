@@ -8,9 +8,8 @@
 --   flera gånger, så att man kan jämföra hur den ändras över tid.
 --   Vill man bara ha senaste läget filtrerar man på: where is_latest
 --
---   Ankomster har sina tider i arrival-kolumnerna och avgångar
---   i departure-kolumnerna. Här slår vi ihop dem till EN planerad
---   tid och EN faktisk tid, och räknar ut förseningen i minuter.
+--   Alla kolumner från steg 2 finns med (bagage, gate, incheckning osv).
+--   Dessutom lägger vi till några uträknade kolumner längst till höger.
 -- ============================================================
 
 with flights as (
@@ -23,17 +22,11 @@ with flights as (
 times as (
 
     select
-        flight_id,
-        departure_date,
-        airport_iata,
-        direction,
-        airline_name,
-        status,
-        fetched_at,      -- när hämtningen gjordes
-        fetch_number,    -- vilken hämtning i ordningen
-        is_latest,       -- true på senaste hämtningen
+        *,
 
-        -- Välj rätt tid beroende på om det är en ankomst eller avgång
+        -- Ankomster har sina tider i arrival-kolumnerna och avgångar i
+        -- departure-kolumnerna. Här väljer vi rätt beroende på riktning,
+        -- så att man har EN planerad och EN faktisk tid att jämföra.
         case
             when direction = 'arrivals' then arrival_scheduled
             else departure_scheduled
@@ -54,6 +47,12 @@ select
     -- Försening i minuter = faktisk tid minus planerad tid.
     -- Blir tom (null) om flighten inte har landat/lyft än.
     date_diff('minute', scheduled_time, actual_time) as delay_minutes,
+
+    -- Minuter från landning till första väskan kom ut på bandet
+    date_diff('minute', arrival_actual, first_bag) as minutes_to_first_bag,
+
+    -- Minuter från första till sista väskan
+    date_diff('minute', first_bag, last_bag) as baggage_duration_minutes,
 
     -- true om flighten är inställd (CAN = Cancelled)
     status = 'CAN' as is_cancelled
