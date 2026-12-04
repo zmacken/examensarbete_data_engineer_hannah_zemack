@@ -18,6 +18,13 @@ sources:
       # Huvudtabellen: en rad per snapshot
       - name: flights
         loaded_at_field: fetched_at  # används av `dbt source freshness`
+        # Koppling till Dagster: säger att den här tabellen skapas av dlt-steget
+        # i Dagster. Då vet Dagster att dbt ska köras EFTER att dlt har hämtat data.
+        # Namnet måste vara samma som dlt-assetens namn i orchestration/definitions.py.
+        config:
+          meta:
+            dagster:
+              asset_key: ["dlt_flights_source_flights_resource"]
         columns:
           - name: _dlt_id  # dlts egen radnyckel, används som länk från barntabellerna
             data_tests: [unique, not_null]
