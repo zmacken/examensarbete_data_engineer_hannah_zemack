@@ -1,4 +1,9 @@
-# Beskrivning och tester för modellerna i intermediate-mappen.
+# ============================================================
+# Tester för intermediate-modellen int_flights_snapshots
+# De två viktigaste testerna för den här modellen ligger som
+# egna SQL-filer i tests/ (se assert_one_row_per_flight_and_fetch.sql
+# och assert_one_latest_per_flight.sql).
+# ============================================================
 version: 2
 
 models:
@@ -7,7 +12,11 @@ models:
     columns:
       - name: flight_id
         data_tests: [not_null]
+
+      # Räknas ut i modellen, så de ska alltid ha ett värde.
       - name: fetch_number
         description: Vilken hämtning i ordningen (1 = första gången vi såg flighten).
+        data_tests: [not_null]
       - name: is_latest
         description: true på den senaste hämtningen av flighten.
+        data_tests: [not_null]

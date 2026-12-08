@@ -1,13 +1,65 @@
-# Beskrivning och tester för modellerna i staging-mappen.
-# Testerna körs med kommandot: dbt test
-# not_null = kolumnen får inte ha tomma värden.
+# ============================================================
+# Tester för staging-modellen stg_flights
+# Körs med: uv run dbt test   (eller uv run dbt build)
+#
+# not_null        = kolumnen får inte ha tomma värden
+# unique          = varje värde får bara finnas en gång
+# accepted_values = kolumnen får bara innehålla värdena i listan
+#
+# severity: warn  = testet ger en VARNING istället för ett FEL.
+#                   Då stoppas inte resten av körningen.
+# ============================================================
 version: 2
 
 models:
   - name: stg_flights
     description: Rådatat från raw.flights med kortare kolumnnamn.
     columns:
+
+      # dlt:s egen rad-id. Varje rad i rådatat ska ha ett unikt id.
+      - name: _dlt_id
+        data_tests: [unique, not_null]
+
+      # Varje rad måste ha ett flightnummer, ett datum och en hämtningstid,
+      # annars går det inte att veta vilken flight eller hämtning det gäller.
       - name: flight_id
         data_tests: [not_null]
       - name: departure_date
         data_tests: [not_null]
+      - name: fetched_at
+        data_tests: [not_null]
+
+      # Vi hämtar bara ankomster och avgångar från API:et.
+      - name: direction
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['arrivals', 'departures']
+
+      # Bara de 10 flygplatser vi hämtar data för (se load_data.py).
+      # Lägger du till en flygplats i dlt måste den läggas till här också.
+      - name: airport_iata
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['ARN', 'GOT', 'MMX', 'BMA', 'LLA', 'OSD', 'UME', 'KRN', 'VBY', 'RNB']
+
+      # Typ av flight: D = inrikes, S = Schengen, I = utanför Schengen
+      - name: di_indicator
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['D', 'I', 'S']
+
+      # Statuskoder som vi har sett i datan:
+      #   SCH = planerad, ACT = har lyft, LAN = har landat, DEL = borttagen,
+      #   SEQ = beräknad tid, CAN = inställd, FLS = försenad
+      # Bara en varning, eftersom Swedavia kan lägga till nya koder.
+      # Då vill vi få veta det, men inte att hela körningen stoppas.
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['SCH', 'ACT', 'LAN', 'DEL', 'SEQ', 'CAN', 'FLS']
+              config:
+                severity: warn
