@@ -9,3 +9,35 @@ models:
         data_tests: [not_null]
       - name: delay_minutes
         description: Faktisk tid minus planerad tid. Tom om flighten inte har gått än.
+
+  - name: fct_flight_changes
+    description: >
+      En rad per förändring. Jämför varje hämtning av en flight med hämtningen
+      innan och sparar vad som ändrades (gate, status, flygplan, bagageband,
+      incheckningsdiskar, beräknad tid).
+    columns:
+      - name: field_name
+        description: Vilket fält som ändrades, t.ex. 'gate'.
+        data_tests: [not_null]
+      - name: change_type
+        description: tillagd (tomt -> värde), ändrad (värde -> annat värde) eller borttagen (värde -> tomt).
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['tillagd', 'ändrad', 'borttagen']
+      - name: seen_date
+        description: Datumet då förändringen syntes i hämtningen.
+      - name: days_before_departure
+        description: Hur många dagar före flighten förändringen syntes. 1 = dagen innan, 0 = samma dag, -1 = dagen efter.
+
+  - name: fct_flight_summary
+    description: >
+      En rad per flight. Antal hämtningar, slutläge och hur många gånger
+      olika saker ändrades.
+    columns:
+      - name: flight_id
+        data_tests: [not_null]
+      - name: number_of_fetches
+        description: Hur många gånger flighten syntes i hämtningarna.
+      - name: total_changes
+        description: Antal riktiga byten (change_type = 'ändrad') under flightens alla hämtningar.
