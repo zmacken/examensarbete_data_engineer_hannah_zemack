@@ -1,0 +1,28 @@
+# ============================================================
+# .streamlit/config.toml
+# Färgtema för dashboarden. Läses automatiskt av Streamlit.
+#
+# Palett:
+#   linen         #ffeddf  → bakgrund
+#   lobster pink  #c95d63  → highlight (knappar, valda filter, reglage)
+#   space indigo  #1b264f  → text + sidomeny
+#   dark slate    #305252  → ramar, rubriker i diagram
+#   glaucous      #717ec3  → länkar + andrafärg i diagram
+
+[theme]
+base = "light"                        # utgå från ljust tema
+primaryColor = "#c95d63"              # highlight: knappar, valda chips, sliders
+backgroundColor = "#ffeddf"           # huvudbakgrund
+secondaryBackgroundColor = "#f7dcc8"  # sökrutor, tabeller, kort (lite mörkare linen)
+textColor = "#1b264f"                 # all text
+linkColor = "#717ec3"                 # länkar
+borderColor = "#305252"               # ramar runt rutor och tabeller
+
+# Färgordning i diagram med flera serier (första = mest använd)
+chartCategoricalColors = ["#c95d63", "#717ec3", "#305252", "#1b264f"]
+
+# Sidomenyn får ett eget, mörkt tema
+[theme.sidebar]
+backgroundColor = "#1b264f"           # space indigo
+secondaryBackgroundColor = "#305252"  # filterrutorna i sidomenyn
+textColor = "#ffeddf"                 # ljus text på mörk bakgrund
