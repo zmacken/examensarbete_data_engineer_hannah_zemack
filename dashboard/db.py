@@ -22,3 +22,25 @@ def run_query(sql: str, params: tuple = ()):
     """
     with duckdb.connect(str(DATA_PATH), read_only=True) as con:
         return con.execute(sql, list(params)).df()
+
+def where_filters(use_direction: bool = True):
+    """Bygger WHERE-villkor + parametrar från sidomenyns filter.
+
+    Returnerar t.ex. ("airport_iata in (?, ?) and direction = ?", ["ARN", "GOT", "arrivals"])
+    """
+    airports = st.session_state.get("airports", [])
+    direction = st.session_state.get("direction", "Båda")
+
+    parts, params = [], []
+
+    if airports:
+        # Ett ? per vald flygplats: "in (?, ?, ?)"
+        parts.append(f"airport_iata in ({', '.join('?' for _ in airports)})")
+        params += airports
+
+    if use_direction and direction != "Båda":
+        parts.append("direction = ?")
+        params.append(direction)
+
+    # "true" om inga filter är valda, så att SQL:en ändå blir giltig
+    return " and ".join(parts) or "true", params
