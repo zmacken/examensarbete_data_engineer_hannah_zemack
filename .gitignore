@@ -237,3 +237,4 @@ data/aircraft-database-complete-2025-08.csv
 # Databaser ska inte ligga i git (de finns lokalt på pappas dator)
 *.duckdb
 *.duckdb.wal
+Claude outputs/
